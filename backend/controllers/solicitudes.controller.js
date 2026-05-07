@@ -17,7 +17,7 @@ exports.crearSolicitud = async (req, res) => {
   }
 
   try {
-<<<<<<< HEAD
+    // ✅ Verificar que el servicio exista
     const [servicioRows] = await db.query(
       "SELECT id FROM servicios WHERE id = ?",
       [servicio_id]
@@ -26,25 +26,27 @@ exports.crearSolicitud = async (req, res) => {
     if (servicioRows.length === 0) {
       return res.status(404).json({ mensaje: "Servicio no existe" });
     }
-     console.log("usuario_id:", usuario_id);
-     const [result] = await db.query(
-      `INSERT INTO solicitudes_servicio 
-        (servicio_id, nombre_contacto, correo_contacto, descripcion, usuario_id)
-       VALUES (?, ?, ?, ?, ?)`,
-      [servicio_id, nombre, correo, mensaje, parseInt(usuario_id)]
-=======
-    // Insertamos usando los nombres de columna correctos de tu Base de Datos:
-    // nombre_contacto, correo_contacto, descripcion y estado_id (1 = Pendiente)
+
+    // ✅ Insertar solicitud (con usuario opcional)
     const [result] = await db.query(
       `INSERT INTO solicitudes_servicio 
-        (servicio_id, nombre_contacto, correo_contacto, descripcion, estado_id)
-       VALUES (?, ?, ?, ?, 1)`,
-      [servicio_id, nombre, correo, mensaje]
->>>>>>> 9e99eb657f2dbed0ef073e6753310d9cd0d0022e
+        (servicio_id, nombre_contacto, correo_contacto, descripcion, usuario_id, estado_id)
+       VALUES (?, ?, ?, ?, ?, 1)`,
+      [
+        servicio_id,
+        nombre,
+        correo,
+        mensaje,
+        usuario_id ? parseInt(usuario_id) : null
+      ]
     );
 
     console.log("✅ Solicitud guardada, ID:", result.insertId);
-    return res.status(201).json({ mensaje: "Solicitud guardada correctamente" });
+
+    return res.status(201).json({
+      mensaje: "Solicitud guardada correctamente",
+      id: result.insertId
+    });
 
   } catch (error) {
     console.error("❌ Error en crearSolicitud:", error);
